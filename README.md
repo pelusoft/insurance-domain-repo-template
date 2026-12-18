@@ -6,7 +6,11 @@ It holds what the business *means* and *requires*: definitions, hard rules, data
 
 The example domain is **marine cargo**. Replace it with your own.
 
+> **Documentation site:** https://pelusoft.github.io/insurance-domain-repo-template/
+>
 > Companion article: *Your AI agents need a domain repo, not a wiki* (Massimiliano Peluso, Medium).
+
+**To start your own:** click **Use this template** at the top of this page, name the new repository after your domain, and keep it private if your rules are confidential.
 
 ## What's inside
 
@@ -20,6 +24,7 @@ The example domain is **marine cargo**. Replace it with your own.
 | `eval/` | Each team's CI | Shared, anonymised evaluation cases |
 | `consumers/` | Consuming teams | How to pin this repo and import it into a team's CLAUDE.md |
 | `tools/validate.py` | CI | Checks schemas, runs rule tests, checks the brief and the rules agree |
+| `docs/` | Everyone | The documentation site (GitHub Pages) |
 
 ## Principles
 
@@ -60,6 +65,10 @@ python tools/validate.py
 2. Owners approve; CI passes.
 3. Update `VERSION` and `CHANGELOG.md`, merge, tag `vX.Y.Z`.
 4. Consuming teams bump their pin, run their evaluation set, merge.
+
+## Publishing the docs site (maintainers)
+
+The page in `docs/` is served by GitHub Pages: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`**. To show the **Use this template** button: **Settings → General → tick Template repository**.
 
 ## License
 

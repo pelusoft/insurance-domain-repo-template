@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance domain repository template | Pelusoft</title>
+<meta name="description" content="A versioned domain repository for insurers: one source of definitions, hard rules, contracts and evaluation cases, shared by every team, every coding agent and every production AI agent.">
+<style>
+:root{--ink:#0f2238;--muted:#4b5b6e;--line:#d9dde3;--bg:#f7f5f0;--card:#fff;--teal:#0e7c7b;--teal-l:#e3f3f1;--amber:#e0a526;--code:#0f2238;--code-t:#e6edf5}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:17px}
+a{color:var(--teal)}
+header{background:var(--ink);color:#fff;padding:64px 24px 56px}
+.wrap{max-width:920px;margin:0 auto}
+.eyebrow{color:#7fd1c7;letter-spacing:.18em;font-size:13px;font-weight:600;text-transform:uppercase}
+h1{font-size:42px;line-height:1.15;margin:14px 0 16px}
+.lead{color:#c9d6e3;font-size:20px;max-width:680px;margin:0}
+.cta{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:16px}
+.btn.primary{background:var(--amber);color:var(--ink)}
+.btn.ghost{border:1.5px solid #7fd1c7;color:#fff}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:20px;overflow-x:auto;padding:12px 24px;font-size:15px;white-space:nowrap}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--teal)}
+main{padding:8px 24px 64px}
+section{padding-top:48px}
+h2{font-size:28px;margin:0 0 12px}
+h3{font-size:19px;margin:28px 0 8px}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h4{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+pre{background:var(--code);color:var(--code-t);padding:16px 18px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.55;margin:10px 0 18px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+p code,li code,td code{background:#eef0f3;padding:1px 6px;border-radius:4px;font-size:.9em}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 18px 52px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--amber);color:var(--ink);font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.steps>li strong{display:block;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px;margin:14px 0}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eef0f3;font-weight:600}
+tr:last-child td{border-bottom:none}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tab{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:15px;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--code);color:#fff;border-color:var(--code)}
+.panel{display:none}.panel.on{display:block}
+.panel pre{margin-top:0;border-top-left-radius:0}
+.note{background:var(--teal-l);border-left:4px solid var(--teal);padding:12px 16px;border-radius:0;margin:14px 0;font-size:16px}
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.7}
+.tree .c{color:#7fd1c7}
+footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);font-size:14px}
+@media(max-width:600px){h1{font-size:32px}.lead{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="eyebrow">AI in insurance · Architecture</div>
+  <h1>Insurance domain repository template</h1>
+  <p class="lead">One versioned source of definitions, hard rules, contracts and evaluation cases, shared by every team, every developer's coding agent and every production AI agent.</p>
+  <div class="cta">
+   <a class="btn primary" href="https://github.com/pelusoft/insurance-domain-repo-template/generate">Use this template</a>
+   <a class="btn ghost" href="https://github.com/pelusoft/insurance-domain-repo-template">View on GitHub</a>
+  </div>
+ </div>
+</header>
+<nav><div class="wrap">
+ <a href="#why">Why</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#consume">Use it in a team</a><a href="#change">Make a change</a><a href="#rules">Rules</a><a href="#faq">FAQ</a>
+</div></nav>
+<main><div class="wrap">
+
+<section id="why">
+ <h2>Why a domain repo</h2>
+ <p>Ask five teams what "TIV" means and you get one answer. Ask their AI agents and you might get five. Definitions drift one prompt at a time: copied from a wiki, edited in a team repo, never updated elsewhere.</p>
+ <p>This template treats the domain like code. Definitions, hard rules and contracts live in their own repository, owned by the business and architecture, changed by pull request, released as versions. Teams pin a version and import it. Nobody keeps a copy.</p>
+ <div class="grid">
+  <div class="card"><h4>Share definitions</h4><p>One glossary, one set of hard rules, one set of field and event contracts.</p></div>
+  <div class="card"><h4>Keep data local</h4><p>Each team keeps its own prompts, workflows, event store and case records.</p></div>
+  <div class="card"><h4>Exchange events</h4><p>Teams publish versioned events to each other. They never share databases or transcripts.</p></div>
+ </div>
+</section>
+
+<section id="inside">
+ <h2>What's inside</h2>
+ <p class="muted">The example domain is marine cargo. Replace it with yours.</p>
+<pre class="tree"><code>domain-marine-cargo/
+├── brief/
+│   ├── brief.md              <span class="c"># 1–2 pages: scope, glossary, hard rules, who decides</span>
+│   ├── glossary.md           <span class="c"># longer definitions</span>
+│   └── decisions/            <span class="c"># why each rule exists</span>
+├── contracts/
+│   ├── fields.schema.json    <span class="c"># canonical fields</span>
+│   ├── case-record.schema.json
+│   └── events/               <span class="c"># SubmissionReceived, FactAccepted, ConflictDetected, …</span>
+├── rules/
+│   ├── hard-rules.yaml       <span class="c"># the hard rules as code</span>
+│   └── tests/cases.yaml      <span class="c"># cases every rule must pass</span>
+├── reference/                <span class="c"># small data, or pointers to the owning system</span>
+├── eval/                     <span class="c"># synthetic labelled cases for every team's CI</span>
+├── consumers/                <span class="c"># how teams pin and import this repo</span>
+├── tools/validate.py         <span class="c"># CI checks</span>
+├── .github/                  <span class="c"># CODEOWNERS, PR template, workflow</span>
+├── VERSION · CHANGELOG.md
+└── docs/                     <span class="c"># this page</span></code></pre>
+ <table>
+  <tr><th>Folder</th><th>Read by</th><th>Purpose</th></tr>
+  <tr><td><code>brief/</code></td><td>People, coding agents, runtime agents</td><td>The short truth: definitions, hard rules, decision ownership</td></tr>
+  <tr><td><code>contracts/</code></td><td>Code, CI, output validation</td><td>What teams exchange, versioned and backward-compatible</td></tr>
+  <tr><td><code>rules/</code></td><td>Rules engine, CI</td><td>Hard rules as code, with tests</td></tr>
+  <tr><td><code>reference/</code></td><td>Lookups and tools</td><td>Small reference data; big data stays behind a lookup</td></tr>
+  <tr><td><code>eval/</code></td><td>Each team's CI</td><td>The cases every team must still get right</td></tr>
+ </table>
+</section>
+
+<section id="start">
+ <h2>Get started</h2>
+ <ol class="steps">
+  <li><strong>Create your copy</strong>Click <a href="https://github.com/pelusoft/insurance-domain-repo-template/generate">Use this template</a> on GitHub. Name it after your domain, for example <code>domain-marine-cargo</code>, and keep it private if your rules are confidential.</li>
+  <li><strong>Install Git if you don't have it</strong>
+   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="win">Windows</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="mac">macOS</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="lin">Linux</button>
+   </div>
+   <div class="panel on" id="win"><pre><code>winget install --id Git.Git -e
+# then close and reopen the terminal</code></pre></div>
+   <div class="panel" id="mac"><pre><code>xcode-select --install
+# or: brew install git</code></pre></div>
+   <div class="panel" id="lin"><pre><code>sudo apt install git     # Debian/Ubuntu
+sudo dnf install git     # Fedora</code></pre></div>
+  </li>
+  <li><strong>Clone it and check it passes</strong>
+<pre><code>git clone https://github.com/&lt;your-org&gt;/domain-marine-cargo.git
+cd domain-marine-cargo
+pip install pyyaml jsonschema
+python tools/validate.py          # → Domain validation passed.</code></pre></li>
+  <li><strong>Make it yours</strong>Edit <code>brief/brief.md</code> and <code>brief/glossary.md</code> for your domain. Replace the example rules in <code>rules/hard-rules.yaml</code> and their tests. Update the handles in <code>.github/CODEOWNERS</code>. Run the validator after each change.</li>
+  <li><strong>Release version 1</strong>
+<pre><code>git add -A
+git commit -m "Domain brief v1"
+git tag v1.0.0
+git push --follow-tags</code></pre></li>
+ </ol>
+ <div class="note">Start small. A one-page brief, pinned by one team, is enough for version 1. Add contracts, rules and evaluation cases when the second team joins.</div>
+</section>
+
+<section id="consume">
+ <h2>Use it in a team repo</h2>
+ <h3>1. Pin a version</h3>
+<pre><code>cd your-team-repo
+git submodule add https://github.com/&lt;your-org&gt;/domain-marine-cargo.git domain
+cd domain &amp;&amp; git checkout v1.0.0 &amp;&amp; cd ..
+git commit -am "Pin domain v1.0.0"</code></pre>
+ <p>Anyone cloning the team repo then runs <code>git clone --recurse-submodules</code>, or <code>git submodule update --init</code> after a normal clone.</p>
+
+ <h3>2. Import the brief into CLAUDE.md</h3>
+ <p>Claude Code reads <code>CLAUDE.md</code> at the start of every session, and can import other files with <code>@path</code>. Copy <code>consumers/CLAUDE.md.example</code> to your team repo as <code>CLAUDE.md</code>:</p>
+<pre><code># CLAUDE.md: intake-service
+
+## Domain (shared, do not edit here)
+@domain/brief/brief.md
+- Contracts: domain/contracts/. Propose changes upstream.
+- Hard rules run in the rules engine. Do not re-implement them in prompts.
+
+## This team
+- Agents: extract, triage, summarise. One job each, JSON out.
+- Orchestration lives in /workflow. Agents never call other agents.
+- Every event carries domain_version, team brief version and prompt version.</code></pre>
+ <p>Run <code>/memory</code> in Claude Code to confirm which files it loaded.</p>
+
+ <h3>3. Block local edits to the domain</h3>
+ <p>Copy <code>consumers/block-domain-edits.yml</code> to <code>.github/workflows/</code> in the team repo. It fails any pull request that edits files under <code>domain/</code>. Changes go upstream to the domain repo.</p>
+
+ <h3>4. Use the same version at runtime</h3>
+ <p>Load the brief into your agents' system prompts at build time, run <code>rules/hard-rules.yaml</code> in your rules engine, and stamp <code>domain_version</code> on every event. When someone asks which rules applied to a case on a given day, the answer is on the event.</p>
+
+ <h3>Upgrading</h3>
+<pre><code>cd domain &amp;&amp; git fetch --tags &amp;&amp; git checkout v1.1.0 &amp;&amp; cd ..
+# run your evaluation set, then:
+git commit -am "Bump domain to v1.1.0"</code></pre>
+</section>
+
+<section id="change">
+ <h2>Make a change to the domain</h2>
+ <ol class="steps">
+  <li><strong>Open a pull request</strong>Include a decision record in <code>brief/decisions/</code>, the brief change, the rule change and its tests. The pull request template has a checklist.</li>
+  <li><strong>Owners approve</strong>Underwriting for meaning, compliance for rules, architecture for contracts, as set in <code>.github/CODEOWNERS</code>.</li>
+  <li><strong>CI validates</strong>Schemas are valid, rule tests pass, and every rule in the brief exists in the rules file and the other way round.</li>
+  <li><strong>Release</strong>Update <code>VERSION</code> and <code>CHANGELOG.md</code>, merge, tag <code>vX.Y.Z</code>.</li>
+  <li><strong>Teams upgrade</strong>Each team bumps its pin, runs its evaluation set and merges when it passes.</li>
+ </ol>
+</section>
+
+<section id="rules">
+ <h2>Why rules exist twice</h2>
+ <p>Every hard rule is written in plain English in <code>brief.md</code>, for people and for the models that read it, and as code in <code>rules/hard-rules.yaml</code>, for the rules engine that enforces it. A prompt that says "always refer sanctions hits" is a request; the rules engine is the guarantee. The validator fails if the two disagree.</p>
+<pre><code>rules:
+  - id: R1
+    name: sanctions_referral
+    when: { field: sanctions_hit, op: eq, value: true }
+    then: refer
+  - id: R2
+    name: authority_limit
+    when: { field: tiv_gbp, op: gt, value: 15000000 }
+    then: refer_senior
+    decision: brief/decisions/0002-authority-limit.md</code></pre>
+</section>
+
+<section id="faq">
+ <h2>FAQ</h2>
+ <h3>Should the domain repo be public?</h3>
+ <p>Usually not. Your rules, limits and appetite are commercially sensitive. Create your copy as a private repository; this template is public only as a starting point.</p>
+ <h3>Can I use a package instead of a submodule?</h3>
+ <p>Yes. If your teams already publish internal NuGet or npm packages, publish the domain as a package. What matters is a pinned version that is upgraded on purpose.</p>
+ <h3>What must never go in here?</h3>
+ <p>Real client data, model names, prompts, agent names, workflows and anything that changes weekly. Those belong to teams or to access-controlled evaluation sets.</p>
+ <h3>Does this only work with Claude Code?</h3>
+ <p>No. The brief is plain Markdown and the contracts are JSON Schema. Any coding agent or runtime that can read a file can use it. The <code>@import</code> line is specific to Claude Code's <code>CLAUDE.md</code>.</p>
+</section>
+
+</div></main>
+<footer><div class="wrap">
+ Template by <a href="https://pelusoft.com">Pelusoft Limited</a> · Massimiliano Peluso, Lead Solution Architect, insurance and AI platforms, London · MIT licence
+</div></footer>
+<script>
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+ const box=t.closest('li');
+ box.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+ box.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p));
+}));
+</script>
+</body>
+</html>

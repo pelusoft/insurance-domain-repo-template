@@ -1,0 +1,1 @@
+# insurance-domain-repo-template

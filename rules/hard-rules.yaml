@@ -1,0 +1,25 @@
+# Hard rules for the marine cargo domain.
+# Each rule id must also appear in brief/brief.md (CI checks this).
+# Conditions are deliberately simple: field, operator, value.
+rules:
+  - id: R1
+    name: sanctions_referral
+    when: { field: sanctions_hit, op: eq, value: true }
+    then: refer
+    reason: "Possible sanctions hit"
+  - id: R2
+    name: authority_limit
+    when: { field: tiv_gbp, op: gt, value: 15000000 }
+    then: refer_senior
+    reason: "TIV above authority limit"
+    decision: brief/decisions/0002-authority-limit.md
+  - id: R3
+    name: excluded_cargo
+    when: { field: cargo_type, op: in, value: [livestock, bloodstock, cash_in_transit] }
+    then: refer
+    reason: "Excluded cargo type"
+  - id: R4
+    name: low_confidence
+    when: { field: min_key_confidence, op: lt, value: 0.8 }
+    then: human_check
+    reason: "Key field below confidence threshold"

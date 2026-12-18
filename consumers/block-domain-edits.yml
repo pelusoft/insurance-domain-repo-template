@@ -1,0 +1,15 @@
+name: block-domain-edits
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Fail if files under domain/ were edited directly
+        run: |
+          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '^domain/' || true)
+          if [ -n "$changed" ]; then
+            echo "Direct edits to domain/ are not allowed. Propose the change in the domain repo:"
+            echo "$changed"; exit 1
+          fi

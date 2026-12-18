@@ -1,0 +1,19 @@
+{
+  "case_id": "EVAL-001",
+  "domain_version": "1.0.0",
+  "description": "Synthetic marine cargo submission with a TIV conflict between slip and SOV and a possible vessel sanctions match.",
+  "inputs": {
+    "email": "Please find attached cargo renewal for Example Logistics Ltd, expiring 31/12.",
+    "documents": ["slip.pdf (synthetic)", "sov.xlsx (synthetic)"]
+  },
+  "expected_facts": {
+    "insured": "Example Logistics Ltd",
+    "class": "marine_cargo",
+    "currency": "GBP",
+    "tiv": 12400000,
+    "aoc_limit": 10000000,
+    "sanctions_hit": true
+  },
+  "expected_conflicts": [{ "field": "tiv", "values": [12400000, 12100000] }],
+  "expected_rules": ["R1"]
+}

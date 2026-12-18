@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/domain/marine-cargo/events/SubmissionReferred.v1.json",
+  "title": "SubmissionReferred v1",
+  "description": "A rule or person referred the submission.",
+  "type": "object",
+  "required": ["event_id", "case_id", "occurred_at", "author", "domain_version", "reason", "rule_id"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "case_id": { "type": "string" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "author": { "type": "string", "description": "Agent and prompt version, rule id and version, or person" },
+    "domain_version": { "type": "string" },
+    "reason": { "type": "string" },
+    "rule_id": { "type": ["string", "null"] }
+  }
+}

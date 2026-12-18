@@ -1,0 +1,6 @@
+# Who must approve changes. Replace the handles with your own teams.
+/brief/        @your-org/marine-underwriting @your-org/architecture
+/rules/        @your-org/marine-underwriting @your-org/compliance
+/contracts/    @your-org/architecture
+/reference/    @your-org/data-owners
+/eval/         @your-org/marine-underwriting

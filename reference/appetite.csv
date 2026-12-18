@@ -1,0 +1,7 @@
+cargo_type,territory,appetite,notes
+general,worldwide,in,
+electronics,worldwide,in,theft warranty required
+pharmaceuticals,worldwide,in,temperature control evidence required
+livestock,worldwide,out,excluded (rule R3)
+bloodstock,worldwide,out,excluded (rule R3)
+cash_in_transit,worldwide,out,excluded (rule R3)

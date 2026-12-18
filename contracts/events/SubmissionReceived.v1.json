@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/domain/marine-cargo/events/SubmissionReceived.v1.json",
+  "title": "SubmissionReceived v1",
+  "description": "A broker submission arrived.",
+  "type": "object",
+  "required": ["event_id", "case_id", "occurred_at", "author", "domain_version", "broker", "channel"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "case_id": { "type": "string" },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "author": { "type": "string", "description": "Agent and prompt version, rule id and version, or person" },
+    "domain_version": { "type": "string" },
+    "broker": { "type": "string" },
+    "channel": { "type": "string", "enum": ["email", "portal", "api", "placing_platform"] }
+  }
+}

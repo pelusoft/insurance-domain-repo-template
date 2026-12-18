@@ -1,0 +1,17 @@
+# Each case lists input facts and the rule ids expected to fire.
+cases:
+  - name: clean submission
+    facts: { sanctions_hit: false, tiv_gbp: 12400000, cargo_type: general, min_key_confidence: 0.92 }
+    expect: []
+  - name: vessel sanctions match
+    facts: { sanctions_hit: true, tiv_gbp: 12400000, cargo_type: general, min_key_confidence: 0.92 }
+    expect: [R1]
+  - name: above authority
+    facts: { sanctions_hit: false, tiv_gbp: 18000000, cargo_type: general, min_key_confidence: 0.95 }
+    expect: [R2]
+  - name: livestock and low confidence
+    facts: { sanctions_hit: false, tiv_gbp: 3000000, cargo_type: livestock, min_key_confidence: 0.6 }
+    expect: [R3, R4]
+  - name: exactly at the limit does not refer
+    facts: { sanctions_hit: false, tiv_gbp: 15000000, cargo_type: general, min_key_confidence: 0.9 }
+    expect: []

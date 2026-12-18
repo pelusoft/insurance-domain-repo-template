@@ -50,6 +50,7 @@ tr:last-child td{border-bottom:none}
 .tab[aria-selected=true]{background:var(--code);color:#fff;border-color:var(--code)}
 .panel{display:none}.panel.on{display:block}
 .panel pre{margin-top:0;border-top-left-radius:0}
+.fig{margin:18px 0 8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.fig img{width:100%;display:block;border-radius:8px}.fig figcaption{font-size:14px;color:var(--muted);padding:8px 4px 2px}
 .note{background:var(--teal-l);border-left:4px solid var(--teal);padding:12px 16px;border-radius:0;margin:14px 0;font-size:16px}
 .tree{font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.7}
 .tree .c{color:#7fd1c7}
@@ -107,6 +108,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);fon
 ├── .github/                  <span class="c"># CODEOWNERS, PR template, workflow</span>
 ├── VERSION · CHANGELOG.md
 └── docs/                     <span class="c"># this page</span></code></pre>
+ <figure class="fig"><img src="img/layout.jpg" alt="Domain repo folders: brief, contracts, rules, reference, eval and .github, who reads each and why"><figcaption>Each folder has one kind of reader in mind.</figcaption></figure>
  <table>
   <tr><th>Folder</th><th>Read by</th><th>Purpose</th></tr>
   <tr><td><code>brief/</code></td><td>People, coding agents, runtime agents</td><td>The short truth: definitions, hard rules, decision ownership</td></tr>
@@ -151,6 +153,7 @@ git push --follow-tags</code></pre></li>
 
 <section id="consume">
  <h2>Use it in a team repo</h2>
+ <figure class="fig"><img src="img/how-teams-use-it.jpg" alt="The domain repo is pinned by each team repo, imported by developers' Claude Code through CLAUDE.md, loaded by production agents at build time, and its version is recorded on every event"><figcaption>One tagged version feeds developers, coding agents and production agents. Every event records which version applied.</figcaption></figure>
  <h3>1. Pin a version</h3>
 <pre><code>cd your-team-repo
 git submodule add https://github.com/&lt;your-org&gt;/domain-marine-cargo.git domain

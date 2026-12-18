@@ -12,6 +12,8 @@ The example domain is **marine cargo**. Replace it with your own.
 
 **To start your own:** click **Use this template** at the top of this page, name the new repository after your domain, and keep it private if your rules are confidential.
 
+![How teams use the domain repo](docs/img/how-teams-use-it.jpg)
+
 ## What's inside
 
 | Folder | Read by | Purpose |
@@ -25,6 +27,8 @@ The example domain is **marine cargo**. Replace it with your own.
 | `consumers/` | Consuming teams | How to pin this repo and import it into a team's CLAUDE.md |
 | `tools/validate.py` | CI | Checks schemas, runs rule tests, checks the brief and the rules agree |
 | `docs/` | Everyone | The documentation site (GitHub Pages) |
+
+![Folder layout](docs/img/layout.jpg)
 
 ## Principles
 

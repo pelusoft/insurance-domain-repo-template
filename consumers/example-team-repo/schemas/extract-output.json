@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Extract agent output",
+  "type": "object",
+  "additionalProperties": {
+    "oneOf": [
+      { "$ref": "#/$defs/obs" },
+      { "type": "array", "items": { "$ref": "#/$defs/obs" }, "minItems": 2 }
+    ]
+  },
+  "$defs": {
+    "obs": {
+      "type": "object",
+      "required": ["value", "source", "confidence"],
+      "properties": {
+        "value": {},
+        "source": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

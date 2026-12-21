@@ -1,0 +1,2 @@
+{ "_comment": "Stub of a sanctions screening service. In production this is an API call, not a file.",
+  "possible_matches": ["MV Northern Star"] }

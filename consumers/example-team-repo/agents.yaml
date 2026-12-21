@@ -1,0 +1,33 @@
+# Each agent: one job. The orchestrator assembles every call from four parts:
+#   1. the prompt (this team's file)          -> HOW to do the job
+#   2. the brief sections (domain repo)        -> WHAT the words mean and which rules hold
+#   3. the output schema                       -> the exact JSON shape to return
+#   4. the input slice (case record + docs)    -> the data for THIS case only, never chat history
+# Brief section names refer to the numbered sections of domain brief/brief.md.
+
+extract:
+  job: Read the slip and SOV and return every field with its value, source and confidence.
+  prompt: prompts/extract.v9.md
+  brief_sections: [glossary, facts_and_evidence]
+  output_schema: schemas/extract-output.json
+  input: [documents, case.header]
+  max_model_calls: 2
+  not_given: [hard rules, appetite, pricing, other cases, previous attempts]   # so it cannot start judging the risk
+
+triage:
+  job: Summarise the case for the underwriter in at most three bullets and suggest checks.
+  prompt: prompts/triage.v4.md
+  brief_sections: [hard_rules, decision_ownership]
+  output_schema: schemas/triage-summary.json
+  input: [case.facts, case.conflicts, case.checks, case.decision, reference.appetite]
+  max_model_calls: 1
+  not_given: [documents, pricing]
+
+price:
+  job: Suggest rating inputs. The underwriter sets the price.
+  prompt: prompts/price.v3.md
+  brief_sections: [decision_ownership]
+  output_schema: schemas/price-suggestion.json
+  input: [case.facts]
+  max_model_calls: 1
+  not_given: [documents, conflicts, summaries]

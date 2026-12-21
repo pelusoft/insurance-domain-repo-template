@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Price agent output",
+  "type": "object",
+  "required": ["rate_band", "deductible_options"],
+  "properties": {
+    "rate_band": { "type": "string", "enum": ["A", "B", "C", "D"] },
+    "deductible_options": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 1 }
+  },
+  "additionalProperties": false
+}

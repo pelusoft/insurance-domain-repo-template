@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Triage agent output",
+  "type": "object",
+  "required": ["bullets", "suggested_checks"],
+  "properties": {
+    "bullets": { "type": "array", "items": { "type": "string", "maxLength": 200 }, "minItems": 1, "maxItems": 3 },
+    "suggested_checks": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

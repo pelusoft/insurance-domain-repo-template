@@ -2,16 +2,49 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.com/domain/marine-cargo/events/ConflictDetected.v1.json",
   "title": "ConflictDetected v1",
-  "description": "Two accepted facts about the same field disagree.",
+  "description": "Two accepted facts about the same field disagree. DEPRECATED in domain 2.0.0: use ConflictDetected.v2 (observations are now separate ValueObserved events).",
   "type": "object",
-  "required": ["event_id", "case_id", "occurred_at", "author", "domain_version", "field", "fact_event_ids"],
+  "required": [
+    "event_id",
+    "case_id",
+    "occurred_at",
+    "author",
+    "domain_version",
+    "field",
+    "fact_event_ids"
+  ],
   "properties": {
-    "event_id": { "type": "string" },
-    "case_id": { "type": "string" },
-    "occurred_at": { "type": "string", "format": "date-time" },
-    "author": { "type": "string", "description": "Agent and prompt version, rule id and version, or person" },
-    "domain_version": { "type": "string" },
-    "field": { "type": "string" },
-    "fact_event_ids": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
-  }
+    "event_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "author": {
+      "type": "string",
+      "description": "Agent and prompt version, rule id and version, or person"
+    },
+    "domain_version": {
+      "type": "string"
+    },
+    "field": {
+      "type": "string"
+    },
+    "fact_event_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "recorded_by": {
+      "type": "string",
+      "description": "Who wrote the event. Always the orchestrator; agents never write events."
+    }
+  },
+  "deprecated": true
 }

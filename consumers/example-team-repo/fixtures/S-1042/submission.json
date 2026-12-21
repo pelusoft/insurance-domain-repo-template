@@ -1,0 +1,7 @@
+{
+  "case_id": "S-1042",
+  "broker": "Howden (example)",
+  "channel": "email",
+  "documents": ["slip.pdf (synthetic, 30 pages)", "sov.xlsx (synthetic, 412 rows)"],
+  "note": "Synthetic example. No real client, broker terms or personal data."
+}

@@ -1,0 +1,188 @@
+Case S-1042: workflow marine-cargo-intake v6, domain v2.0.0
+
+[09:13] state: received
+    + e1   SubmissionReceived broker=Howden (example), channel=email   by orchestrator:wf.v6
+    next: extract  (always)
+
+[09:14] state: extract
+    -> extract.v9: brief sections ['glossary', 'facts_and_evidence'], input ['documents', 'case'], not given ['hard rules', 'appetite', 'pricing', 'other cases', 'previous attempts']
+    <- proposal passed schemas/extract-output.json
+    + e2   ValueObserved      field=insured, value=Acme Logistics Ltd, source=slip p.1, confidence=0.98   by agent:extract.v9
+    + e3   FactAccepted       field=insured, value=Acme Logistics Ltd, basis=['e2']   by orchestrator:wf.v6
+    + e4   ValueObserved      field=class, value=marine_cargo, source=slip p.2, confidence=0.97   by agent:extract.v9
+    + e5   FactAccepted       field=class, value=marine_cargo, basis=['e4']   by orchestrator:wf.v6
+    + e6   ValueObserved      field=currency, value=GBP, source=slip p.2, confidence=0.99   by agent:extract.v9
+    + e7   FactAccepted       field=currency, value=GBP, basis=['e6']   by orchestrator:wf.v6
+    + e8   ValueObserved      field=tiv, value=12400000, source=sov.xlsx totals, confidence=0.92   by agent:extract.v9
+    + e9   ValueObserved      field=tiv, value=12100000, source=slip p.14, confidence=0.81   by agent:extract.v9
+    + e10  ConflictDetected   field=tiv, observation_event_ids=['e8', 'e9']   by orchestrator:wf.v6
+    + e11  ValueObserved      field=aoc_limit, value=10000000, source=slip p.3, confidence=0.95   by agent:extract.v9
+    + e12  FactAccepted       field=aoc_limit, value=10000000, basis=['e11']   by orchestrator:wf.v6
+    + e13  ValueObserved      field=cargo_type, value=general, source=slip p.2, confidence=0.9   by agent:extract.v9
+    + e14  FactAccepted       field=cargo_type, value=general, basis=['e13']   by orchestrator:wf.v6
+    + e15  ValueObserved      field=conveyances, value=['MV Northern Star'], source=slip p.6, confidence=0.95   by agent:extract.v9
+    + e16  FactAccepted       field=conveyances, value=['MV Northern Star'], basis=['e15']   by orchestrator:wf.v6
+    next: rules  (always)
+
+[09:15] state: rules
+    rules engine inputs: {'sanctions_hit': True, 'tiv_gbp': 12400000, 'cargo_type': 'general', 'min_key_confidence': 0.81}
+    + e17  RuleEvaluated      rule_id=R1, outcome=refer   by rules-engine:domain.v2.0.0
+    + e18  SubmissionReferred reason=Possible sanctions hit, rule_id=R1   by rules-engine:domain.v2.0.0
+    next: triage  (always)
+
+[09:16] state: triage
+    -> triage.v4: brief sections ['hard_rules', 'decision_ownership'], input ['facts', 'conflicts', 'checks', 'decision', 'appetite'], not given ['documents', 'pricing']
+    <- proposal passed schemas/triage-summary.json
+    + e19  SummaryAccepted    bullets=['General cargo via Howden; TIV £12.4m per SOV, slip p.14 says £12.1m (conflict...   by agent:triage.v4
+    next: underwriter_review  (guard `referred_or_conflicts_open` is true)
+
+[09:17] state: underwriter_review
+    waiting for a person on the workbench
+    + e20  ReferralCleared    rule_id=R1, reason=Different vessel, IMO number does not match the listed ship   by person:J. Smith
+    + e21  ConflictResolved   field=tiv, value=12400000, reason=SOV is current, confirmed with broker by phone, confl...   by person:J. Smith
+    + e22  FactAccepted       field=tiv, value=12400000, basis=['e21']   by orchestrator:wf.v6
+    next: price  (guard `ready_to_price` is true)
+
+[10:48] state: price
+    -> price.v3: brief sections ['decision_ownership'], input ['facts'], not given ['documents', 'conflicts', 'summaries']
+    <- proposal passed schemas/price-suggestion.json
+    + e23  PricingSuggested   rate_band=B, deductible_options=[10000, 25000]   by agent:price.v3
+    next: quote  (always)
+
+[10:49] state: quote
+    waiting for a person on the workbench
+    + e24  RiskBound          policy_ref=MC-2027-0481, bound_by=J. Smith   by person:J. Smith
+    next: bound  (always)
+
+[11:05] state: bound
+FINAL CASE RECORD (projection of events)
+{
+  "case_id": "S-1042",
+  "status": "bound",
+  "facts": {
+    "insured": {
+      "value": "Acme Logistics Ltd",
+      "basis": [
+        "e2"
+      ],
+      "source": "slip p.1",
+      "confidence": 0.98,
+      "author": "orchestrator:wf.v6",
+      "accepted_at": "2026-12-18T09:14:00+00:00"
+    },
+    "class": {
+      "value": "marine_cargo",
+      "basis": [
+        "e4"
+      ],
+      "source": "slip p.2",
+      "confidence": 0.97,
+      "author": "orchestrator:wf.v6",
+      "accepted_at": "2026-12-18T09:14:00+00:00"
+    },
+    "currency": {
+      "value": "GBP",
+      "basis": [
+        "e6"
+      ],
+      "source": "slip p.2",
+      "confidence": 0.99,
+      "author": "orchestrator:wf.v6",
+      "accepted_at": "2026-12-18T09:14:00+00:00"
+    },
+    "aoc_limit": {
+      "value": 10000000,
+      "basis": [
+        "e11"
+      ],
+      "source": "slip p.3",
+      "confidence": 0.95,
+      "author": "orchestrator:wf.v6",
+      "accepted_at": "2026-12-18T09:14:00+00:00"
+    },
+    "cargo_type": {
+      "value": "general",
+      "basis": [
+        "e13"
+      ],
+      "source": "slip p.2",
+      "confidence": 0.9,
+      "author": "orchestrator:wf.v6",
+      "accepted_at": "2026-12-18T09:14:00+00:00"
+    },
+    "conveyances": {
+      "value": [
+        "MV Northern Star"
+      ],
+      "basis": [
+        "e15"
+      ],
+      "source": "slip p.6",
+      "confidence": 0.95,
+      "author": "orchestrator:wf.v6",
+      "accepted_at": "2026-12-18T09:14:00+00:00"
+    },
+    "tiv": {
+      "value": 12400000,
+      "basis": [
+        "e21"
+      ],
+      "source": "person",
+      "confidence": 1.0,
+      "author": "orchestrator:wf.v6",
+      "accepted_at": "2026-12-18T10:47:00+00:00"
+    }
+  },
+  "conflicts": [
+    {
+      "field": "tiv",
+      "status": "resolved",
+      "event": "e10",
+      "values": [
+        12400000,
+        12100000
+      ],
+      "resolved_by": "person:J. Smith",
+      "reason": "SOV is current, confirmed with broker by phone"
+    }
+  ],
+  "checks": [
+    {
+      "rule": "R1",
+      "outcome": "refer",
+      "status": "cleared",
+      "by": "person:J. Smith",
+      "reason": "Different vessel, IMO number does not match the listed ship"
+    }
+  ],
+  "decision": {
+    "type": "referral cleared",
+    "by": "person:J. Smith"
+  },
+  "summary": [
+    "General cargo via Howden; TIV \u00a312.4m per SOV, slip p.14 says \u00a312.1m (conflict open)",
+    "Vessel MV Northern Star: possible sanctions match, referred under R1",
+    "Otherwise within appetite (general cargo, worldwide) and authority (\u00a315m)"
+  ],
+  "pricing": {
+    "rate_band": "B",
+    "deductible_options": [
+      10000,
+      25000
+    ]
+  },
+  "versions": {
+    "domain": "2.0.0",
+    "workflow": 6,
+    "prompts": {
+      "extract": "v9",
+      "triage": "v4",
+      "price": "v3"
+    }
+  },
+  "broker": "Howden (example)",
+  "policy_ref": "MC-2027-0481"
+}
+
+EVENT STORE: 24 events · TRACE LOG: 4 model calls (budget 6)
+Simulation passed: S-1042 bound as MC-2027-0481 after 24 events and 4 model calls.

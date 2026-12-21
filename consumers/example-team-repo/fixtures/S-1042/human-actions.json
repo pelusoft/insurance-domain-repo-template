@@ -1,0 +1,10 @@
+{
+  "_comment": "What the underwriter does on the workbench. Each action becomes an event with her name and a reason.",
+  "underwriter_review": [
+    { "type": "ReferralCleared", "rule_id": "R1", "reason": "Different vessel, IMO number does not match the listed ship", "by": "J. Smith" },
+    { "type": "ConflictResolved", "field": "tiv", "value": 12400000, "reason": "SOV is current, confirmed with broker by phone", "by": "J. Smith" }
+  ],
+  "quote": [
+    { "type": "RiskBound", "policy_ref": "MC-2027-0481", "by": "J. Smith" }
+  ]
+}

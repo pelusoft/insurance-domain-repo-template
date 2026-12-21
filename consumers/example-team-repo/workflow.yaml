@@ -1,0 +1,43 @@
+# The orchestrator does not think. It follows this state machine.
+# Each guard is a named, tested function over the case record (see orchestrator/simulate.py).
+# Same case record -> same next step, every time.
+workflow: marine-cargo-intake
+version: 6
+
+states:
+  received:
+    next: extract
+  extract:
+    run: agent:extract
+    on_invalid: { retry: 1, then: human_check }
+    next: rules
+  rules:
+    run: rules_engine            # domain/rules/hard-rules.yaml, no model involved
+    next: triage
+  triage:
+    run: agent:triage            # summary only; cannot override a referral
+    next:
+      - when: referred_or_conflicts_open
+        goto: underwriter_review
+      - else: price
+  underwriter_review:
+    wait_for: human              # clears referrals and resolves conflicts, with reasons
+    next:
+      - when: declined
+        goto: closed
+      - when: ready_to_price     # no open referral and no open conflict
+        goto: price
+  price:
+    run: agent:price
+    next: quote
+  quote:
+    wait_for: human              # the underwriter sets the price and binds
+    next: bound
+  bound:
+    end: true
+  human_check:
+    wait_for: human
+
+budget:
+  model_calls: 6
+  on_breach: human_check

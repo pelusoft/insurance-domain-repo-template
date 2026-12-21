@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/domain/marine-cargo/events/ConflictResolved.v1.json",
+  "title": "ConflictResolved v1",
+  "description": "A person chose the value for a conflicted field, with a reason.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "case_id",
+    "occurred_at",
+    "author",
+    "domain_version",
+    "field",
+    "value",
+    "reason",
+    "conflict_event_id"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "author": {
+      "type": "string",
+      "description": "Agent and prompt version, rule id and version, workflow version, or person"
+    },
+    "domain_version": {
+      "type": "string"
+    },
+    "field": {
+      "type": "string"
+    },
+    "value": {},
+    "reason": {
+      "type": "string",
+      "minLength": 3
+    },
+    "conflict_event_id": {
+      "type": "string"
+    },
+    "recorded_by": {
+      "type": "string",
+      "description": "Who wrote the event. Always the orchestrator; agents never write events."
+    }
+  }
+}

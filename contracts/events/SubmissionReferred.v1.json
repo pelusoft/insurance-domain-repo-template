@@ -4,14 +4,45 @@
   "title": "SubmissionReferred v1",
   "description": "A rule or person referred the submission.",
   "type": "object",
-  "required": ["event_id", "case_id", "occurred_at", "author", "domain_version", "reason", "rule_id"],
+  "required": [
+    "event_id",
+    "case_id",
+    "occurred_at",
+    "author",
+    "domain_version",
+    "reason",
+    "rule_id"
+  ],
   "properties": {
-    "event_id": { "type": "string" },
-    "case_id": { "type": "string" },
-    "occurred_at": { "type": "string", "format": "date-time" },
-    "author": { "type": "string", "description": "Agent and prompt version, rule id and version, or person" },
-    "domain_version": { "type": "string" },
-    "reason": { "type": "string" },
-    "rule_id": { "type": ["string", "null"] }
+    "event_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "author": {
+      "type": "string",
+      "description": "Agent and prompt version, rule id and version, workflow version, or person"
+    },
+    "domain_version": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "rule_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recorded_by": {
+      "type": "string",
+      "description": "Who wrote the event. Always the orchestrator; agents never write events."
+    }
   }
 }

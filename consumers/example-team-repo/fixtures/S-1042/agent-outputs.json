@@ -1,0 +1,33 @@
+{
+  "_comment": "Canned agent outputs so the simulation runs without a model. In production these come from model calls via the AI gateway.",
+  "extract": {
+    "model_calls": 2,
+    "output": {
+      "insured":    { "value": "Acme Logistics Ltd", "source": "slip p.1", "confidence": 0.98 },
+      "class":      { "value": "marine_cargo", "source": "slip p.2", "confidence": 0.97 },
+      "currency":   { "value": "GBP", "source": "slip p.2", "confidence": 0.99 },
+      "tiv": [
+        { "value": 12400000, "source": "sov.xlsx totals", "confidence": 0.92 },
+        { "value": 12100000, "source": "slip p.14", "confidence": 0.81 }
+      ],
+      "aoc_limit":  { "value": 10000000, "source": "slip p.3", "confidence": 0.95 },
+      "cargo_type": { "value": "general", "source": "slip p.2", "confidence": 0.90 },
+      "conveyances": { "value": ["MV Northern Star"], "source": "slip p.6", "confidence": 0.95 }
+    }
+  },
+  "triage": {
+    "model_calls": 1,
+    "output": {
+      "bullets": [
+        "General cargo via Howden; TIV £12.4m per SOV, slip p.14 says £12.1m (conflict open)",
+        "Vessel MV Northern Star: possible sanctions match, referred under R1",
+        "Otherwise within appetite (general cargo, worldwide) and authority (£15m)"
+      ],
+      "suggested_checks": ["Verify the vessel's IMO number against the sanctions hit", "Confirm the current TIV with the broker"]
+    }
+  },
+  "price": {
+    "model_calls": 1,
+    "output": { "rate_band": "B", "deductible_options": [10000, 25000] }
+  }
+}

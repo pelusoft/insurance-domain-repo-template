@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);fon
  </div>
 </header>
 <nav><div class="wrap">
- <a href="#why">Why</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#consume">Use it in a team</a><a href="#change">Make a change</a><a href="#rules">Rules</a><a href="#faq">FAQ</a>
+ <a href="#why">Why</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#consume">Use it in a team</a><a href="#teamrepo">Domain vs team repo</a><a href="#case">A case end to end</a><a href="#change">Make a change</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md">Concepts</a>
 </div></nav>
 <main><div class="wrap">
 
@@ -103,12 +103,13 @@ footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);fon
 │   └── tests/cases.yaml      <span class="c"># cases every rule must pass</span>
 ├── reference/                <span class="c"># small data, or pointers to the owning system</span>
 ├── eval/                     <span class="c"># synthetic labelled cases for every team's CI</span>
-├── consumers/                <span class="c"># how teams pin and import this repo</span>
+├── consumers/                <span class="c"># how teams consume it, plus a worked team repo</span>
+│   └── example-team-repo/    <span class="c"># prompts, agents.yaml, workflow.yaml, simulation</span>
 ├── tools/validate.py         <span class="c"># CI checks</span>
 ├── .github/                  <span class="c"># CODEOWNERS, PR template, workflow</span>
 ├── VERSION · CHANGELOG.md
-└── docs/                     <span class="c"># this page</span></code></pre>
- <figure class="fig"><img src="img/layout.jpg" alt="Domain repo folders: brief, contracts, rules, reference, eval and .github, who reads each and why"><figcaption>Each folder has one kind of reader in mind.</figcaption></figure>
+└── docs/                     <span class="c"># this page, concepts, S-1042 walkthrough</span></code></pre>
+ <figure class="fig"><img src="img/layout.jpg" alt="Domain repo folders: brief, contracts, rules, reference, eval and .github, who reads each and why"><figcaption>Each folder has one job and one kind of reader, with an example from the template.</figcaption></figure>
  <table>
   <tr><th>Folder</th><th>Read by</th><th>Purpose</th></tr>
   <tr><td><code>brief/</code></td><td>People, coding agents, runtime agents</td><td>The short truth: definitions, hard rules, decision ownership</td></tr>
@@ -188,6 +189,42 @@ git commit -am "Pin domain v1.0.0"</code></pre>
 git commit -am "Bump domain to v1.1.0"</code></pre>
 </section>
 
+<section id="teamrepo">
+ <h2>Domain repo vs team repo</h2>
+ <p>The domain repo holds what the business <em>means</em> and <em>requires</em>. Each team's own repo holds how its system does the job: prompts, agent config, workflow, orchestrator. A worked example lives in <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/consumers/example-team-repo"><code>consumers/example-team-repo</code></a>.</p>
+ <table>
+  <tr><th></th><th>Domain repo</th><th>Team repo</th></tr>
+  <tr><td>Holds</td><td>Glossary, hard rules, event contracts, evaluation cases</td><td>Prompts, <code>agents.yaml</code>, <code>workflow.yaml</code>, schemas, orchestrator</td></tr>
+  <tr><td>Owned by</td><td>Underwriting, compliance, architecture</td><td>The team</td></tr>
+  <tr><td>Changes</td><td>Rarely, by pull request, released as a version</td><td>Often, as agents improve</td></tr>
+  <tr><td>Versioned as</td><td><code>domain 2.0.0</code></td><td><code>extract.v9</code>, <code>workflow v6</code></td></tr>
+ </table>
+ <p><strong>The brief does not contain prompts.</strong> The orchestrator combines them at call time:</p>
+<pre><code>prompts/extract.v9.md            HOW to do the job                (team repo)
++ brief sections: glossary,      WHAT the words mean, which       (domain repo, pinned)
+  facts_and_evidence             rules hold
++ schemas/extract-output.json    the exact JSON to return
++ input slice                    this case's documents only, never chat history
+= one request to the Extract agent, via the AI gateway, written to the trace log</code></pre>
+ <p>Extract is deliberately <em>not</em> given the hard rules, appetite or pricing, so it can't start judging the risk.</p>
+</section>
+
+<section id="case">
+ <h2>A case end to end</h2>
+ <figure class="fig"><img src="img/pattern.jpg" alt="Orchestrator calls stateless agents; agents return proposals; only the orchestrator appends validated events to the case record; agents read a read-only view; every model call is logged via the AI gateway"><figcaption>Agents propose. The orchestrator validates and records. Agents only read the record.</figcaption></figure>
+ <p>The template includes a runnable simulation of one synthetic submission, S-1042, from the broker's email to a bound risk. No model is needed: agent outputs are canned, everything else is real.</p>
+<pre><code>python consumers/example-team-repo/orchestrator/simulate.py</code></pre>
+ <ol class="steps">
+  <li><strong>Extract</strong>Returns every field with source and confidence. The slip and SOV disagree on TIV (£12.1m vs £12.4m), so the orchestrator records both as observations and raises a conflict instead of choosing.</li>
+  <li><strong>Hard rules</strong>The rules engine, not a model, finds a possible sanctions match on the vessel and refers the case under R1.</li>
+  <li><strong>Triage</strong>Writes a three-bullet summary for the underwriter. It cannot override the referral.</li>
+  <li><strong>Underwriter</strong>Clears the sanctions match (different IMO) and resolves the TIV at £12.4m, each with a reason. Only then does the workflow guard allow pricing.</li>
+  <li><strong>Price and bind</strong>Price suggests a band; the underwriter sets the price and binds. 24 events, 4 model calls.</li>
+ </ol>
+ <p>Every step, with the events and the final case record: <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/walkthrough-S-1042.md">walkthrough of S-1042</a>.</p>
+ <div class="note">Who decides what: the <strong>workflow</strong> decides the next step, <strong>agents</strong> propose, the <strong>orchestrator</strong> validates and records, the <strong>rules engine</strong> refers, <strong>people</strong> clear, resolve, price and bind. Never an agent.</div>
+</section>
+
 <section id="change">
  <h2>Make a change to the domain</h2>
  <ol class="steps">
@@ -216,6 +253,14 @@ git commit -am "Bump domain to v1.1.0"</code></pre>
 
 <section id="faq">
  <h2>FAQ</h2>
+ <h3>Where are the agents' prompts?</h3>
+ <p>In each team's repo, not here. The brief holds definitions and rules that need business approval; prompts are team implementation and change weekly. See <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/consumers/example-team-repo/prompts">the example prompts</a>.</p>
+ <h3>What exactly is in the case record?</h3>
+ <p>The current state of one case: facts with their sources, open and resolved conflicts, rule results, the current decision, the next step and the versions used. Not transcripts, documents or history. It is rebuilt from events; nobody edits it. More in <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md#4-the-case-record">Concepts</a>.</p>
+ <h3>Why not let agents share a conversation as memory?</h3>
+ <p>Re-sending transcripts makes every call longer, carries old guesses forward, and lets agents disagree. Keep transcripts in the trace log for audit; pass agents a slice of the case record instead.</p>
+ <h3>How do teams move faster than the domain approval cycle?</h3>
+ <p>Most changes aren't domain changes. Additive ones get a one-approver fast lane. If a team can't wait, it adds a local override with an expiry and opens the upstream pull request the same day. Details in <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md#12-moving-faster-than-the-domain-approval-cycle">Concepts</a>.</p>
  <h3>Should the domain repo be public?</h3>
  <p>Usually not. Your rules, limits and appetite are commercially sensitive. Create your copy as a private repository; this template is public only as a starting point.</p>
  <h3>Can I use a package instead of a submodule?</h3>

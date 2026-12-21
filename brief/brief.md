@@ -13,7 +13,8 @@ Full definitions in `glossary.md`. The essentials:
 - **AOC**: any one conveyance limit.
 - **Line size**: our share of the risk, as a percentage of the order.
 - **Sanctions hit**: a possible match on insured, owner, vessel (IMO number) or port.
-- **Fact**: one field, one value, with source, author, confidence and time, accepted after validation.
+- **Observation**: what one source says about a field (event `ValueObserved`). True about the document, not yet agreed.
+- **Fact**: one agreed value for a field (event `FactAccepted`): the sources agreed, or a person resolved a conflict.
 - **Decision**: a judgement based on facts that changes what happens next.
 
 ## 3. Hard rules
@@ -30,8 +31,9 @@ Enforced by the rules engine (`/rules/hard-rules.yaml`). Never left to a model.
 - Agents never quote, bind, decline or send anything to a broker.
 
 ## 5. Facts and evidence
-- Every fact carries source (document and page or cell), author, confidence and time.
-- Two sources disagree → record both, raise `ConflictDetected`, the underwriter resolves. Never pick silently.
+- Every value an agent reads is recorded as an observation with source (document and page or cell), author, confidence and time.
+- Sources agree → the value becomes a fact. Sources disagree → raise `ConflictDetected`; the underwriter resolves it with a reason. Never pick silently.
+- Only the orchestrator records events, after validating an agent's output. Agents propose; they never write.
 - Corrections supersede earlier facts. Nothing is edited or deleted.
 
 ## 6. Contracts

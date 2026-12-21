@@ -25,10 +25,25 @@ The example domain is **marine cargo**. Replace it with your own.
 | `reference/` | Lookups and tools | Reference data, or pointers to the system that owns it |
 | `eval/` | Each team's CI | Shared, anonymised evaluation cases |
 | `consumers/` | Consuming teams | How to pin this repo and import it into a team's CLAUDE.md |
+| `consumers/example-team-repo/` | Teams | A worked team repo: prompts, `agents.yaml`, `workflow.yaml`, schemas, and a runnable end-to-end simulation |
 | `tools/validate.py` | CI | Checks schemas, runs rule tests, checks the brief and the rules agree |
 | `docs/` | Everyone | The documentation site (GitHub Pages) |
 
 ![Folder layout](docs/img/layout.jpg)
+
+## Start here
+
+- **[Concepts and FAQ](docs/concepts.md)**: transcript vs memory, observation vs fact, what the case record holds, how the orchestrator decides, brief vs prompt, what to share.
+- **[Walkthrough of case S-1042](docs/walkthrough-S-1042.md)**: one submission from email to bound risk, every event explained.
+- **[Example team repo](consumers/example-team-repo)**: where prompts, agent config and the workflow live, and how one agent call is assembled.
+
+```bash
+pip install pyyaml jsonschema
+python tools/validate.py                                        # domain checks
+python consumers/example-team-repo/orchestrator/simulate.py     # run case S-1042 end to end
+```
+
+![The pattern](docs/img/pattern.jpg)
 
 ## Principles
 
@@ -38,6 +53,8 @@ The example domain is **marine cargo**. Replace it with your own.
 4. **Events are backward-compatible.** Add optional fields; never remove or rename. Breaking changes get a new event name or major version.
 5. **Short beats complete.** Every agent that imports the brief pays for its length. Put large data behind a lookup, not in the brief.
 6. **No real client data.** Evaluation cases are synthetic or anonymised.
+7. **Agents propose, the orchestrator records, people decide.** No agent writes an event or makes a decision; CI checks it.
+8. **Prompts are not in the domain.** They live in each team's repo; the orchestrator sends each agent the brief sections it needs.
 
 ## Using it in a team repo
 

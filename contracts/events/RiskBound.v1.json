@@ -4,14 +4,42 @@
   "title": "RiskBound v1",
   "description": "An underwriter bound the risk.",
   "type": "object",
-  "required": ["event_id", "case_id", "occurred_at", "author", "domain_version", "policy_ref", "bound_by"],
+  "required": [
+    "event_id",
+    "case_id",
+    "occurred_at",
+    "author",
+    "domain_version",
+    "policy_ref",
+    "bound_by"
+  ],
   "properties": {
-    "event_id": { "type": "string" },
-    "case_id": { "type": "string" },
-    "occurred_at": { "type": "string", "format": "date-time" },
-    "author": { "type": "string", "description": "Agent and prompt version, rule id and version, or person" },
-    "domain_version": { "type": "string" },
-    "policy_ref": { "type": "string" },
-    "bound_by": { "type": "string" }
+    "event_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "author": {
+      "type": "string",
+      "description": "Agent and prompt version, rule id and version, or person"
+    },
+    "domain_version": {
+      "type": "string"
+    },
+    "policy_ref": {
+      "type": "string"
+    },
+    "bound_by": {
+      "type": "string"
+    },
+    "recorded_by": {
+      "type": "string",
+      "description": "Who wrote the event. Always the orchestrator; agents never write events."
+    }
   }
 }

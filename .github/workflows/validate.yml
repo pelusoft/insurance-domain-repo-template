@@ -9,3 +9,4 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pyyaml jsonschema
       - run: python tools/validate.py
+      - run: python consumers/example-team-repo/orchestrator/simulate.py --quiet

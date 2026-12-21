@@ -1,0 +1,22 @@
+# Copy to .github/CODEOWNERS in your team repo (the repo for one process).
+# One process owner for the flow; each team owns only its own agents' files.
+# Replace the @handles with your GitHub teams.
+
+# The process: one owner. Any change to the flow is reviewed here.
+/workflow.yaml                  @your-org/process-owner
+/orchestrator/                  @your-org/process-owner
+/agents.yaml                    @your-org/process-owner
+/CLAUDE.md                      @your-org/process-owner
+/.github/                       @your-org/process-owner
+/domain                         @your-org/process-owner   # only the version bump
+
+# Each team: its agents' prompts, output schemas and test cases.
+/prompts/extract.*              @your-org/team-extract
+/schemas/extract-output.*       @your-org/team-extract
+/fixtures/**/agent-outputs/extract*  @your-org/team-extract
+
+/prompts/triage.*               @your-org/team-triage
+/schemas/triage-summary.*       @your-org/team-triage
+
+/prompts/price.*                @your-org/team-pricing
+/schemas/price-suggestion.*     @your-org/team-pricing

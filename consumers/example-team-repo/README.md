@@ -23,7 +23,9 @@ definitions and rules that change rarely and need business approval. The orchest
 
 | File | What it is |
 |---|---|
-| `CLAUDE.md` | What developers' Claude Code sessions read first. Imports the domain brief with one `@` line, then adds the team's own rules. |
+| `CODEOWNERS.example` | Who owns what: one process owner for the flow, each team for its own agents. Copy to `.github/CODEOWNERS`. |
+| `domain/` | Empty placeholder. In a real team repo, the domain repo pinned as a git submodule. See its README. |
+| `CLAUDE.md` | **Team instructions**: what developers' Claude Code sessions read first. Imports the domain brief with one `@` line, then adds the team's own rules. |
 | `agents.yaml` | Each agent: its one job, prompt file, which brief sections it gets, its output schema, its input slice, what it is deliberately **not** given, and its call budget. |
 | `workflow.yaml` | The orchestrator's state machine: states, guards, retries, waits for people, budget. |
 | `prompts/` | One file per agent per version. *How* to do the job. Never restates a definition. |

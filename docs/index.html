@@ -51,6 +51,8 @@ tr:last-child td{border-bottom:none}
 .panel{display:none}.panel.on{display:block}
 .panel pre{margin-top:0;border-top-left-radius:0}
 .fig{margin:18px 0 8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.fig img{width:100%;display:block;border-radius:8px}.fig figcaption{font-size:14px;color:var(--muted);padding:8px 4px 2px}
+.grid2{display:grid;grid-template-columns:1fr;gap:6px}
+.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}.tag.shared{background:var(--teal-l);color:var(--teal)}.tag.team{background:#fbf0d6;color:#8a6410}
 .note{background:var(--teal-l);border-left:4px solid var(--teal);padding:12px 16px;border-radius:0;margin:14px 0;font-size:16px}
 .tree{font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.7}
 .tree .c{color:#7fd1c7}
@@ -71,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);fon
  </div>
 </header>
 <nav><div class="wrap">
- <a href="#why">Why</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#consume">Use it in a team</a><a href="#teamrepo">Domain vs team repo</a><a href="#case">A case end to end</a><a href="#change">Make a change</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md">Concepts</a>
+ <a href="#why">Why</a><a href="#shared">Shared vs team</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#consume">Use it in a team</a><a href="#teamrepo">Domain vs team repo</a><a href="#case">A case end to end</a><a href="#change">Make a change</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md">Concepts</a>
 </div></nav>
 <main><div class="wrap">
 
@@ -86,29 +88,95 @@ footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);fon
  </div>
 </section>
 
+<section id="shared">
+ <h2>What's shared, and what each team creates</h2>
+ <div class="note"><strong>This repository is the domain repo.</strong> Its root folders are the shared domain. There is no <code>domain/</code> folder here: <code>domain/</code> exists only inside a team's repo, where it is this repository pinned at a version, like a NuGet package reference. With two processes you have three repositories: one domain repo and one team repo per process.</div>
+ <p>There are <strong>three levels</strong>. The level a file sits at tells you who may change it.</p>
+ <table>
+  <tr><th style="width:33%">1 · Same for everyone<br><span class="muted" style="font-weight:400">this repo, pinned at <code>domain/</code>. Owned by domain owners</span></th><th style="width:34%">2 · One per process<br><span class="muted" style="font-weight:400">the team repo for one end-to-end flow. Owned by <strong>one process owner</strong></span></th><th>3 · One per team inside a process<br><span class="muted" style="font-weight:400">files in that team repo. Owned by the team that owns the agent</span></th></tr>
+  <tr><td><code>brief/</code>: domain brief, glossary, decisions</td><td><code>CLAUDE.md</code>: <strong>team instructions</strong>, importing <code>@domain/brief/brief.md</code></td><td><code>prompts/&lt;agent&gt;.vN.md</code>: <strong>the agent prompt</strong></td></tr>
+  <tr><td><code>rules/</code>: hard rules + tests</td><td><code>workflow.yaml</code>: states, guards, budget</td><td><code>schemas/&lt;agent&gt;-output.json</code></td></tr>
+  <tr><td><code>contracts/</code>: fields, case record, events</td><td><code>agents.yaml</code>: which agents, what each gets</td><td>Test cases for that agent</td></tr>
+  <tr><td><code>reference/</code>, <code>eval/cases/</code></td><td><code>orchestrator/</code>: generic engine, reads the two YAML files</td><td></td></tr>
+  <tr><td><code>tools/</code>, <code>.github/</code>, <code>VERSION</code>, <code>CHANGELOG.md</code></td><td><code>CODEOWNERS</code>, <code>block-domain-edits.yml</code>, runtime data</td><td></td></tr>
+ </table>
+ <h3>Several teams, one process</h3>
+ <p>Extract, triage and price run on the same case, one after the other, so they share <strong>one team repo and one orchestrator</strong>. Teams never write orchestrator code for their own agent: they change their prompt and schema, and the generic orchestrator picks them up. <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/consumers/example-team-repo/CODEOWNERS.example">CODEOWNERS</a> enforces who approves what:</p>
+<pre><code>/workflow.yaml            @your-org/process-owner
+/orchestrator/            @your-org/process-owner
+/agents.yaml              @your-org/process-owner
+/prompts/extract.*        @your-org/team-extract
+/schemas/extract-output.* @your-org/team-extract
+/prompts/triage.*         @your-org/team-triage
+/schemas/triage-summary.* @your-org/team-triage</code></pre>
+ <table>
+  <tr><th>Change</th><th>Who approves</th></tr>
+  <tr><td>Improve the extract prompt (v9 → v10), tighten its schema</td><td>Team extract alone</td></tr>
+  <tr><td>Give triage another brief section or a bigger budget</td><td>Process owner</td></tr>
+  <tr><td>Add a step, e.g. "if triage is unsure, ask a person"</td><td>Process owner</td></tr>
+  <tr><td>Change a hard rule, a field or an event</td><td>Domain owners, in this repo; then the process owner bumps <code>domain/</code></td></tr>
+ </table>
+ <h3>Separate processes</h3>
+ <p>New business and claims each get <strong>their own team repo and orchestrator</strong>. They never touch each other's code and connect only through events defined in <code>contracts/events/</code>, e.g. new business emits <code>RiskBound</code> and claims listens. An agent two processes need is owned once and called as a service. Never two copies of the same prompt.</p>
+ <p><code>consumers/</code> and <code>docs/</code> are help: starter files, a <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/consumers/example-team-repo">worked team repo</a> and guides. Teams copy the pattern once, then never touch them.</p>
+ <p><strong>"Brief" always means the shared domain brief.</strong> Each team's <code>CLAUDE.md</code> holds team instructions, not a second brief:</p>
+<pre><code>intake-service/CLAUDE.md                 claims-service/CLAUDE.md
+@domain/brief/brief.md   ← same brief    @domain/brief/brief.md   ← same brief
+## This team            ← different     ## This team            ← different
+- extract, triage, price                 - extract, coverage, reserve</code></pre>
+ <p class="muted">More in <a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md#0-what-is-shared-and-what-each-team-creates">Concepts §0</a>.</p>
+</section>
+
 <section id="inside">
  <h2>What's inside</h2>
  <p class="muted">The example domain is marine cargo. Replace it with yours.</p>
+<div class="grid2">
+<div>
+ <h3 style="margin-top:8px">1 · The domain repo <span class="tag shared">shared by every team</span></h3>
+ <p class="muted" style="font-size:15px">What the business <strong>means</strong> and <strong>requires</strong>. Owned by underwriting, compliance and architecture. Changed by pull request, released as a version. <strong>No prompts here.</strong></p>
 <pre class="tree"><code>domain-marine-cargo/
 ├── brief/
-│   ├── brief.md              <span class="c"># 1–2 pages: scope, glossary, hard rules, who decides</span>
-│   ├── glossary.md           <span class="c"># longer definitions</span>
-│   └── decisions/            <span class="c"># why each rule exists</span>
-├── contracts/
-│   ├── fields.schema.json    <span class="c"># canonical fields</span>
-│   ├── case-record.schema.json
-│   └── events/               <span class="c"># SubmissionReceived, FactAccepted, ConflictDetected, …</span>
+│   ├── brief.md          <span class="c"># 1–2 pages every team and agent imports:</span>
+│   │                     <span class="c">#   scope, glossary, hard rules, who decides</span>
+│   ├── glossary.md       <span class="c"># full definitions: TIV, AOC, fact, observation…</span>
+│   └── decisions/        <span class="c"># why each rule exists, who approved it</span>
 ├── rules/
-│   ├── hard-rules.yaml       <span class="c"># the hard rules as code</span>
-│   └── tests/cases.yaml      <span class="c"># cases every rule must pass</span>
-├── reference/                <span class="c"># small data, or pointers to the owning system</span>
-├── eval/                     <span class="c"># synthetic labelled cases for every team's CI</span>
-├── consumers/                <span class="c"># how teams consume it, plus a worked team repo</span>
-│   └── example-team-repo/    <span class="c"># prompts, agents.yaml, workflow.yaml, simulation</span>
-├── tools/validate.py         <span class="c"># CI checks</span>
-├── .github/                  <span class="c"># CODEOWNERS, PR template, workflow</span>
+│   ├── hard-rules.yaml   <span class="c"># the hard rules as code (rules engine reads this)</span>
+│   └── tests/cases.yaml  <span class="c"># cases every rule must pass</span>
+├── contracts/
+│   ├── fields.schema.json      <span class="c"># canonical fields</span>
+│   ├── case-record.schema.json <span class="c"># shape of a case record</span>
+│   └── events/           <span class="c"># ValueObserved, FactAccepted, ConflictDetected,</span>
+│                         <span class="c"># SubmissionReferred, RiskBound… (versioned)</span>
+├── reference/            <span class="c"># appetite, codes, or pointers to the owning system</span>
+├── eval/cases/           <span class="c"># synthetic cases every team's CI must pass</span>
+├── tools/validate.py     <span class="c"># CI: schemas, rule tests, brief ⇄ rules agree</span>
+├── .github/              <span class="c"># CODEOWNERS (who approves), PR template, CI</span>
 ├── VERSION · CHANGELOG.md
-└── docs/                     <span class="c"># this page, concepts, S-1042 walkthrough</span></code></pre>
+├── docs/                 <span class="c"># this page, concepts, S-1042 walkthrough</span>
+└── consumers/            <span class="c"># help for teams (see the team repo below)</span></code></pre>
+</div>
+<div>
+ <h3 style="margin-top:8px">2 · A team's own repo <span class="tag team">one per team</span></h3>
+ <p class="muted" style="font-size:15px">How <strong>this team's</strong> system does the job. Owned by the team. Changes often. <strong>The agent prompts live here.</strong> The template includes a worked example in <code>consumers/example-team-repo/</code>.</p>
+<pre class="tree"><code>intake-service/                <span class="c"># the team's repository</span>
+├── domain/              <span class="c"># ◀ the domain repo, pinned (git submodule v2.0.0)</span>
+│                        <span class="c">#   read-only here; CI blocks local edits</span>
+├── CLAUDE.md            <span class="c"># Claude Code reads first:</span>
+│                        <span class="c">#   @domain/brief/brief.md + team rules</span>
+├── agents.yaml          <span class="c"># per agent: prompt file, brief sections,</span>
+│                        <span class="c">#   output schema, input slice, NOT given</span>
+├── workflow.yaml        <span class="c"># orchestrator: states, guards, retries, budget</span>
+├── prompts/             <span class="c"># ◀ THE AGENT PROMPTS (how to do each job)</span>
+│   ├── extract.v9.md    <span class="c">#   read slip + SOV → fields with sources</span>
+│   ├── triage.v4.md     <span class="c">#   3-bullet summary, cannot override rules</span>
+│   └── price.v3.md      <span class="c">#   suggest rate band; underwriter prices</span>
+├── schemas/             <span class="c"># the JSON each agent must return</span>
+├── orchestrator/        <span class="c"># workflow engine code (simulate.py in the example)</span>
+└── fixtures/ · eval/    <span class="c"># the team's own test cases</span></code></pre>
+</div>
+</div>
+<div class="note"><strong>At call time the orchestrator combines the two:</strong> a prompt from the team repo + the brief sections that agent needs from the domain repo + its output schema + this case's data. The agent never reads the repos itself and never sees chat history.</div>
  <figure class="fig"><img src="img/layout.jpg" alt="Domain repo folders: brief, contracts, rules, reference, eval and .github, who reads each and why"><figcaption>Each folder has one job and one kind of reader, with an example from the template.</figcaption></figure>
  <table>
   <tr><th>Folder</th><th>Read by</th><th>Purpose</th></tr>
@@ -174,7 +242,7 @@ git commit -am "Pin domain v1.0.0"</code></pre>
 ## This team
 - Agents: extract, triage, summarise. One job each, JSON out.
 - Orchestration lives in /workflow. Agents never call other agents.
-- Every event carries domain_version, team brief version and prompt version.</code></pre>
+- Every event carries domain_version, team instructions version and prompt version.</code></pre>
  <p>Run <code>/memory</code> in Claude Code to confirm which files it loaded.</p>
 
  <h3>3. Block local edits to the domain</h3>

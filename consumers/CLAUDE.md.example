@@ -9,6 +9,6 @@
 - Agents: extract, triage, summarise. One job each. JSON output only, schemas in /schemas.
 - Orchestration lives in /workflow. Agents never call other agents.
 - Every agent output is validated before it becomes a FactAccepted event.
-- Every event carries domain_version, team brief version and prompt version.
+- Every event carries domain_version, team instructions version and prompt version.
 - Prompts in /prompts are versioned. Any change must pass the evaluation set in CI.
 - Known quirks: <e.g. a broker's SOVs put totals in row 2>

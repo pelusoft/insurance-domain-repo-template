@@ -3,7 +3,12 @@
 Plain answers to the questions people ask when they first meet this pattern. The examples use the marine cargo
 domain and case S-1042 from [`consumers/example-team-repo`](../consumers/example-team-repo).
 
+> **This repository is the domain repo.** The folders at its root (`brief/`, `rules/`, `contracts/`, `reference/`,
+> `eval/`) are the shared domain. There is no `domain/` folder here: `domain/` only exists inside a *team's* repo,
+> where it is this repository pinned at a version. See [what is shared and what each team creates](#0-what-is-shared-and-what-each-team-creates).
+
 **Contents**
+0. [What is shared and what each team creates](#0-what-is-shared-and-what-each-team-creates)
 1. [The five things you keep](#1-the-five-things-you-keep)
 2. [Transcript, memory and CLAUDE.md](#2-transcript-memory-and-claudemd)
 3. [Proposal, observation, fact, conflict, decision](#3-proposal-observation-fact-conflict-decision)
@@ -11,12 +16,135 @@ domain and case S-1042 from [`consumers/example-team-repo`](../consumers/example
 5. [Event store, case record and trace log](#5-event-store-case-record-and-trace-log)
 6. [The orchestrator](#6-the-orchestrator)
 7. [Agents](#7-agents)
-8. [Domain brief vs prompt vs team brief](#8-domain-brief-vs-prompt-vs-team-brief)
+8. [Domain brief vs team instructions vs prompt](#8-domain-brief-vs-team-instructions-vs-prompt)
 9. [Sharing across teams](#9-sharing-across-teams)
 10. [Vendor "memory" products](#10-vendor-memory-products)
 11. [Rules written twice](#11-rules-written-twice)
 12. [Moving faster than the domain approval cycle](#12-moving-faster-than-the-domain-approval-cycle)
 13. [Common mistakes](#13-common-mistakes)
+
+---
+
+## 0. What is shared and what each team creates
+
+There are **three levels**. Knowing which level a file sits at tells you who may change it.
+
+| Level | Where it lives | Who owns it | Example |
+|---|---|---|---|
+| **1. Shared by everyone** | The domain repo (this template), pinned at `domain/` | Domain owners (underwriting, compliance, architecture) | The hard rule "TIV over £15m is referred" |
+| **2. One per process** | The team repo for that process (one end-to-end flow, e.g. new-business submissions) | One **process owner** | The workflow: extract → rules → triage → review → price |
+| **3. One per team inside a process** | Files inside that team repo | The team that owns that agent | The extract prompt and its output schema |
+
+"Team repo" in this template means **the repo for one process**. One team may own it alone, or several teams may
+work in it, each owning its own agents. What never happens: two teams each writing orchestrator code for the same
+process, or two copies of the same prompt.
+
+```
+domain-marine-cargo/  (level 1)              submission-service/  (level 2: one process)       claims-service/  (level 2)
+├── brief/        ┐                          ├── domain/ → v2.0.0   pinned, read-only           ├── domain/ → v2.0.0
+├── rules/        │  same for                ├── CLAUDE.md          ┐                           ├── CLAUDE.md
+├── contracts/    │  every team and          ├── workflow.yaml      │ process owner             ├── workflow.yaml
+├── reference/    │  every process           ├── agents.yaml        │                           ├── agents.yaml
+├── eval/         ┘                          ├── orchestrator/      ┘                           ├── orchestrator/
+├── consumers/   ← starter files             ├── prompts/extract.v9.md      ┐ team-extract      ├── prompts/
+└── docs/        ← guides                    ├── schemas/extract-output.json┘                   └── schemas/
+                                             ├── prompts/triage.v4.md       ┐ team-triage
+                                             └── schemas/triage-summary.json┘
+```
+
+### Level 1: same for every team (the domain repo, pinned at `domain/`)
+
+Teams read these and never edit them in their own repos. Changes go to the domain repo by pull request.
+
+| Item | What it is | Maintained by |
+|---|---|---|
+| `brief/brief.md` | The domain brief: scope, glossary, hard rules, who decides | Underwriting, architecture |
+| `brief/glossary.md` | Full definitions | Underwriting |
+| `brief/decisions/` | Why each rule exists, who approved it | Domain owners |
+| `rules/hard-rules.yaml`, `rules/tests/` | Hard rules as code, with tests | Underwriting, compliance |
+| `contracts/fields.schema.json` | Canonical fields | Architecture |
+| `contracts/case-record.schema.json` | Shape of a case record | Architecture |
+| `contracts/events/` | Events processes exchange (`RiskBound`, `FactAccepted`, …) | Architecture |
+| `reference/` | Appetite, codes, or pointers to the owning system | Data owners |
+| `eval/cases/` | Shared test cases every process must pass | Underwriting |
+| `tools/validate.py`, `.github/`, `VERSION`, `CHANGELOG.md` | The domain repo's own checks, approvals and releases | Domain owners |
+
+### Level 2: one per process, owned by the process owner (in the team repo)
+
+The process owner is one person or team: a lead architect, a platform team, or the team that owns the service.
+They approve every change to the flow.
+
+| Item in the team repo | What it is | Start from |
+|---|---|---|
+| `domain/` | A pointer to the domain repo at a version, not a copy. The process owner decides when to bump it. | `git submodule add …` |
+| `CLAUDE.md` | **Team instructions** for everyone working in this repo: imports `@domain/brief/brief.md`, then the process's own rules | `consumers/CLAUDE.md.example` |
+| `workflow.yaml` | The process: states, guards, model-call budget | `consumers/example-team-repo/workflow.yaml` |
+| `agents.yaml` | Which agents exist; for each, its prompt, brief sections, schema, input, what is not given | `consumers/example-team-repo/agents.yaml` |
+| `orchestrator/` | The workflow engine code. **Generic**: it reads `workflow.yaml` and `agents.yaml`, so no team adds code for its own agent | `orchestrator/simulate.py` shows the logic |
+| `.github/CODEOWNERS` | Who owns which files (below) | `consumers/example-team-repo/CODEOWNERS.example` |
+| `.github/workflows/block-domain-edits.yml` | Stops local edits to `domain/` | `consumers/block-domain-edits.yml` |
+| Event store, case records, trace log | The process's runtime data (not in git) | — |
+
+### Level 3: one per team inside the process (its own agents)
+
+| Item | What it is | Start from |
+|---|---|---|
+| `prompts/<agent>.vN.md` | **The agent prompt** | `consumers/example-team-repo/prompts/` |
+| `schemas/<agent>-output.json` | The JSON that agent must return | `consumers/example-team-repo/schemas/` |
+| Test cases for that agent | Its evaluation cases, on top of the shared ones | `fixtures/` as an example |
+
+### How the ownership is enforced
+
+GitHub's CODEOWNERS file in the team repo makes it mechanical: a pull request touching a file needs its owner's
+approval.
+
+```
+/workflow.yaml            @your-org/process-owner
+/orchestrator/            @your-org/process-owner
+/agents.yaml              @your-org/process-owner
+/prompts/extract.*        @your-org/team-extract
+/schemas/extract-output.* @your-org/team-extract
+/prompts/triage.*         @your-org/team-triage
+/schemas/triage-summary.* @your-org/team-triage
+```
+
+**What each team can change on its own, and what needs the process owner:**
+
+| Change | Who approves |
+|---|---|
+| Improve the extract prompt (v9 → v10), tighten its output schema | Team extract alone |
+| Give triage one more brief section, or a bigger model-call budget | Process owner (`agents.yaml`, `workflow.yaml`) |
+| Add a step, e.g. "if triage is unsure, ask a person" | Process owner (`workflow.yaml`, maybe `orchestrator/`) |
+| Change a hard rule, a field or an event | Domain owners, in the domain repo; then the process owner bumps `domain/` |
+
+### Two processes, or one?
+
+- **Steps of one end-to-end process** (extract, triage and price run on the same case, one after the other, with
+  shared guards, like S-1042): **one team repo, one orchestrator**, several teams, split by CODEOWNERS as above.
+- **Separate processes** (new business and claims, or two products with their own release cycles): **one team repo
+  and one orchestrator each**. They never touch each other's code; they connect only through events whose contracts
+  are in the domain repo (`domain/contracts/events/`).
+
+```
+submission-service (orchestrator A)                claims-service (orchestrator B)
+... → RiskBound ─────────── event ───────────────▶ listens, opens the policy record
+      contract: domain/contracts/events/RiskBound.v1.json
+```
+
+- **The same agent needed by two processes:** one team owns it and runs it as a service; the other process calls it.
+  Never two copies of the same prompt.
+
+### Template help (read once, not used day to day)
+
+| Item | Purpose |
+|---|---|
+| `consumers/` | Starter files and a worked example team repo. Copy the pattern once into your own repo. |
+| `docs/` | The GitHub page, this guide, the S-1042 walkthrough |
+| `README.md` | How to use the template |
+
+**Same names, different contents.** Every team repo has a `CLAUDE.md`, `agents.yaml` and `prompts/`, because the
+pattern is the same. What is *inside* them differs: new business extracts slips and SOVs; claims extracts loss
+notices. What is identical everywhere is `domain/`.
 
 ---
 
@@ -48,7 +176,7 @@ The mapping:
 
 | Coding with Claude Code | AI intake at an insurer |
 |---|---|
-| `CLAUDE.md`: instructions, conventions, project facts | Domain brief + team brief: definitions, rules, how the team works |
+| `CLAUDE.md`: instructions, conventions, project facts | Domain brief (shared) + team instructions (each team's CLAUDE.md): definitions, rules, how the team works |
 | The codebase and git history: current state, every change and its author | Case record + event store: current state, every fact and its author |
 | The chat session | The trace log: useful to look back at, not something you build on |
 | Sub-agents with their own clean context | Stateless agents with one job and a narrow input |
@@ -151,15 +279,26 @@ judging the risk. Price is not given the documents or conflicts, so it only rate
 **How do I stop too many model calls?** Process in code (agents never call agents), rules before models, one structured
 call instead of a chat, a call budget per case (`budget.model_calls` in `workflow.yaml`), and caching by document hash.
 
-## 8. Domain brief vs prompt vs team brief
+## 8. Domain brief vs team instructions vs prompt
 
-| | Domain brief | Team brief (`CLAUDE.md`) | Prompt |
+| | Domain brief (`brief.md`) | Team instructions (`CLAUDE.md`) | Prompt |
 |---|---|---|---|
 | Says | What the business means and requires | How this team's system is built | How one agent does one job |
 | Example | "TIV = total insured value across all conveyances" | "Agents never call agents; only the orchestrator writes events" | "Return both values if two documents disagree" |
 | Lives in | Domain repo | Team repo | Team repo |
 | Owner | Underwriting, compliance, architecture | The team | The team |
 | Changes | Rarely, with approval | When the architecture changes | Weekly, as agents improve |
+
+**Is CLAUDE.md the brief?** No. The word *brief* only ever means the shared domain brief, `domain/brief/brief.md`,
+identical for every team. Each team's `CLAUDE.md` holds **team instructions**: its first line imports the shared brief,
+and the rest is that team's own rules.
+
+```
+intake-service/CLAUDE.md                 claims-service/CLAUDE.md
+@domain/brief/brief.md   ← same brief    @domain/brief/brief.md   ← same brief
+## This team            ← different     ## This team            ← different
+- extract, triage, price                 - extract, coverage, reserve
+```
 
 **Does the brief contain prompts?** No. Prompts never restate definitions either; they rely on the brief sections the
 orchestrator sends with them, so a changed definition reaches every agent at the next release.
@@ -176,7 +315,7 @@ internal package), pinned and upgraded on purpose after running the team's evalu
 
 | Shared (domain repo, versioned) | Local to each team | Never shared |
 |---|---|---|
-| Domain brief, glossary, decisions | Team brief, prompts, workflow | Trace logs (contain documents and raw outputs) |
+| Domain brief, glossary, decisions | Team instructions (CLAUDE.md), prompts, workflow | Trace logs (contain documents and raw outputs) |
 | Event contracts and field definitions | Event store and case records | Personal "memory" of individual users |
 | Reference data or pointers | Evaluation runs and results | Case data, personal data, secrets |
 | Shared evaluation cases | Agent and model choices | |
@@ -206,7 +345,7 @@ rules engine is the guarantee. The model still needs to know the rule, or its su
 1. **Most changes aren't domain changes.** New prompts, agents and workflow steps stay in the team repo and wait for nobody.
 2. **Additive changes get a fast lane.** A new optional field, event or glossary term needs one owner's approval.
    Changing what an existing rule or field means gets the full review.
-3. **A temporary local override.** If a team truly can't wait, it adds the override to its team brief with an expiry
+3. **A temporary local override.** If a team truly can't wait, it adds the override to its team instructions (CLAUDE.md) with an expiry
    date and opens the domain pull request the same day. CI flags overrides past their expiry, so a workaround can't
    quietly become a fork.
 4. **A review time the owners commit to**, so the fast path is the normal path.

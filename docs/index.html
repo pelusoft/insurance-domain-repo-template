@@ -73,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);fon
  </div>
 </header>
 <nav><div class="wrap">
- <a href="#why">Why</a><a href="#shared">Shared vs team</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#consume">Use it in a team</a><a href="#teamrepo">Domain vs team repo</a><a href="#case">A case end to end</a><a href="#change">Make a change</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md">Concepts</a>
+ <a href="#why">Why</a><a href="#picture">How it fits</a><a href="#shared">Shared vs team</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#consume">Use it in a team</a><a href="#teamrepo">Domain vs team repo</a><a href="#case">A case end to end</a><a href="#change">Make a change</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="https://github.com/pelusoft/insurance-domain-repo-template/blob/main/docs/concepts.md">Concepts</a>
 </div></nav>
 <main><div class="wrap">
 
@@ -86,6 +86,14 @@ footer{border-top:1px solid var(--line);padding:28px 24px;color:var(--muted);fon
   <div class="card"><h4>Keep data local</h4><p>Each team keeps its own prompts, workflows, event store and case records.</p></div>
   <div class="card"><h4>Exchange events</h4><p>Teams publish versioned events to each other. They never share databases or transcripts.</p></div>
  </div>
+</section>
+
+<section id="picture">
+ <h2>How it fits together</h2>
+ <p>Two pictures: what you set up once, and what happens every time a case runs.</p>
+ <img src="img/how-to-use-setup.jpg" alt="The shared domain repo (brief, rules, contracts, eval) is pinned as a read-only domain folder in each team repo, which adds CLAUDE.md, workflow.yaml, agents.yaml, prompts, schemas and the orchestrator." style="width:100%;border-radius:12px;border:1px solid #e5e2da;margin:8px 0 20px">
+ <img src="img/how-a-case-runs.jpg" alt="A submission enters the orchestrator. It sends tasks to agents, checks with the rules engine and asks the underwriter, then writes events. Events build the case record, which the orchestrator reads to choose the next step. Agent calls go to a trace log for audit only." style="width:100%;border-radius:12px;border:1px solid #e5e2da;margin:0 0 12px">
+ <p class="muted">Every box in the second picture is driven by files in the first: the workflow by <code>workflow.yaml</code>, agent calls by <code>agents.yaml</code>, prompts, schemas and brief sections, checks by <code>domain/rules/</code> and <code>domain/contracts/</code>.</p>
 </section>
 
 <section id="shared">

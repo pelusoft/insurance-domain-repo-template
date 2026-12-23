@@ -21,6 +21,12 @@ The example domain is **marine cargo**. Replace it with your own.
 
 ![How teams use the domain repo](docs/img/how-teams-use-it.jpg)
 
+## How it fits together
+
+![Set up: one shared domain repo, one team repo per process](docs/img/how-to-use-setup.jpg)
+
+![Run: how a case moves through the system](docs/img/how-a-case-runs.jpg)
+
 ## What is shared and what each team creates
 
 Three levels. The level tells you who may change a file.

@@ -27,6 +27,10 @@ domain and case S-1042 from [`consumers/example-team-repo`](../consumers/example
 
 ## 0. What is shared and what each team creates
 
+![Set up](img/how-to-use-setup.jpg)
+
+![Run](img/how-a-case-runs.jpg)
+
 There are **three levels**. Knowing which level a file sits at tells you who may change it.
 
 | Level | Where it lives | Who owns it | Example |
